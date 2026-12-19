@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+.claude/
+_site/
+workout-log-backup-*.json
+workouts-*.txt
+workouts-for-ai*.md

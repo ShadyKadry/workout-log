@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Workout Log</title>
+  <meta name="description" content="Log workouts set by set, see last time and your records, and read in the journal from your notes app. Offline.">
+  <meta name="theme-color" content="#11131f">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand-wrap"><a class="home-link" href="/" title="Home: all your apps" aria-label="Home: all your apps"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z" fill="currentColor"/></svg></a>
+    <a class="brand" href="#/train"><img src="icons/icon.svg" alt="" width="28" height="28"> Workout Log</a>
+    </span>
+    <nav class="nav" aria-label="Main">
+      <a href="#/train"><span aria-hidden="true">&#x1F4AA;</span><span>Train</span></a>
+      <a href="#/history"><span aria-hidden="true">&#x1F4C5;</span><span>History</span></a>
+      <a href="#/progress"><span aria-hidden="true">&#x1F4C8;</span><span>Progress</span></a>
+      <a href="#/settings"><span aria-hidden="true">&#x2699;&#xFE0F;</span><span>Settings</span></a>
+    </nav>
+  </header>
+  <p class="demo-banner">Demo with sample data. Nothing you change is saved. <a href="./">Open your own</a></p>
+  <main id="app" tabindex="-1">
+    <noscript>Workout Log needs JavaScript.</noscript>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="celebrate" class="celebrate" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
