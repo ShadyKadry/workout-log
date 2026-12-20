@@ -125,3 +125,24 @@ test('docx text: paragraphs, tabs, entities', () => {
   const xml = '<w:body><w:p><w:r><w:t>17th December 2026:</w:t></w:r></w:p><w:p><w:r><w:t xml:space="preserve">Bench &amp; press: </w:t></w:r><w:r><w:t>3x10</w:t></w:r></w:p><wp:posOffset>-2400300</wp:posOffset></w:body>';
   assert.equal(documentXmlToText(xml), '17th December 2026:\nBench & press: 3x10\n');
 });
+
+test('fileText: a .docx without its ending is still read as Word; plain text stays text', async () => {
+  const { fileText } = await import('../js/docx.js');
+  const enc = new TextEncoder();
+  const name = enc.encode('word/document.xml');
+  const data = enc.encode('<w:document><w:body><w:p><w:r><w:t>Squat 3x5 60kg</w:t></w:r></w:p></w:body></w:document>');
+  const local = new Uint8Array(30 + name.length + data.length);
+  const lv = new DataView(local.buffer);
+  lv.setUint32(0, 0x04034b50, true); lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true); lv.setUint16(26, name.length, true);
+  local.set(name, 30); local.set(data, 30 + name.length);
+  const central = new Uint8Array(46 + name.length);
+  const cv = new DataView(central.buffer);
+  cv.setUint32(0, 0x02014b50, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true); cv.setUint16(28, name.length, true); cv.setUint32(42, 0, true);
+  central.set(name, 46);
+  const end = new Uint8Array(22);
+  const ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, 1, true); ev.setUint16(10, 1, true); ev.setUint32(12, central.length, true); ev.setUint32(16, local.length, true);
+  const zip = new File([local, central, end], 'journal');
+  assert.equal((await fileText(zip)).trim(), 'Squat 3x5 60kg');
+  assert.equal(await fileText(new File(['Bench 3x8 40kg'], 'notes')), 'Bench 3x8 40kg');
+});

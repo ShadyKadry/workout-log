@@ -52,7 +52,7 @@ export function render(root, ctx) {
     <section class="card" id="import">
       <h2>Import from your notes</h2>
       <p class="small">Open the file your notes app exports (.docx or .txt), or paste the text. Dates like <em>17th December 2026:</em> start a workout; lines like <em>Bench press: 2x13 and 1x10 at 12.5kg, 15kg and 17.5kg per side (slow ending)</em> become sets. Importing again later updates those days and keeps what you logged here.</p>
-      <div class="buttons"><label class="btn">Open .docx or .txt<input type="file" accept=".docx,.txt,.md,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" data-notes-file hidden></label></div>
+      <div class="buttons"><label class="btn">Open .docx or .txt<input type="file" data-notes-file hidden></label></div>
       <form class="form" data-form="paste">
         <label>Or paste<textarea name="text" rows="4" placeholder="17th December 2026:&#10;&#10;Chest and Triceps (push):&#10;&#10;Bench press: 2x13 and 1x10 at 12.5kg, 15kg and 17.5kg per side"></textarea></label>
         <div class="buttons"><button class="btn">Read it</button></div>
@@ -92,7 +92,7 @@ export function render(root, ctx) {
       <p class="small">Everything is saved in this browser${ctx.syncStatus().on ? ' and in your encrypted sync gist' : ''}. A backup file has everything, including what the text export leaves out.</p>
       <div class="buttons">
         <button class="btn" data-action="export">Export backup (.json)</button>
-        <label class="btn">Restore backup<input type="file" accept="application/json,.json" data-import hidden></label>
+        <label class="btn">Restore backup<input type="file" data-import hidden></label>
         <button class="btn btn-danger" data-action="reset">Delete everything</button>
       </div>
       ${ctx.demo ? '<p class="small muted">Demo mode: changes here aren\'t saved.</p>' : ''}

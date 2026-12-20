@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 (2026-12-20)
+- Restore backup and Open .docx or .txt: the file picker no longer greys out files on Android phones, which often save them without a file type. Files the app can't read are still rejected with a message.
+- A Word journal is recognised by its contents, so it imports even if the phone saved it without the .docx ending.
+
 ## 1.2.0 (2026-12-20)
 
 - Back after a break (2+ weeks): weights start 10–20% lighter, with a note.
