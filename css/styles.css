@@ -287,3 +287,11 @@ body.demo .demo-banner { display: block; }
 .swap { margin-top: 0.5rem; }
 .swap summary { font-size: 0.82rem; }
 .swap .chips { margin-top: 0.4rem; }
+
+/* Trainer review */
+.trainer h3 { font-size: 0.95rem; margin: 0.8rem 0 0.3rem; }
+.trainer-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.5rem 1rem; }
+.trend-up { color: var(--ok, #4cc9a0); }
+.trend-down { color: var(--danger, #f07178); }
+.trend-plateau { color: var(--warn, #f2b84b); }
+.ai-prompt { width: 100%; font: inherit; font-size: 0.85rem; }

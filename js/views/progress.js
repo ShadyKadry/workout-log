@@ -1,6 +1,7 @@
 // Progress: weeks, months, muscle balance, and per-exercise charts and records.
 
-import { esc } from '../ui.js';
+import { esc, onAction, onForm, toast } from '../ui.js';
+import { trainerReport, trainerPrompt } from '../trainer.js';
 import { addDays, fmtDate } from '../dates.js';
 import { GROUP, GROUPS, TYPE, typeOf } from '../exercises.js';
 import {
@@ -91,6 +92,40 @@ function exerciseView(state, key) {
     </section>`;
 }
 
+/** The trainer's review: trends, strengths, weak spots, direction, and an AI trainer. */
+function trainerCard(state, today) {
+  if (!state.workouts.length) return '';
+  const r = trainerReport(state.workouts, today, state.settings.weeklyGoal || 3);
+  const list = (items) => (items.length ? `<ul class="list compact">${items.map((s) => `<li class="small">${esc(s)}</li>`).join('')}</ul>` : '<p class="small muted">Nothing stands out.</p>');
+  const arrow = { up: '↑', down: '↓', plateau: '→', flat: '→' };
+  const saved = state.trainer;
+  return `<section class="card trainer">
+    <h2>🧑‍🏫 Trainer review <span class="muted small">last 8 weeks</span></h2>
+    <div class="trainer-cols">
+      <div><h3>💪 Strengths</h3>${list(r.strengths)}</div>
+      <div><h3>⚠️ Weak spots</h3>${list(r.weaknesses)}</div>
+      <div><h3>🧭 Direction</h3>${list(r.directions)}</div>
+    </div>
+    ${r.trends.length ? `<details><summary>Trends per exercise (${r.trends.length})</summary>
+      <table class="table"><thead><tr><th class="left">Exercise</th><th>8–12 weeks ago</th><th>Last 4 weeks</th><th>Change</th></tr></thead><tbody>
+      ${r.trends.map((x) => `<tr><td class="left"><a href="#/progress?k=${encodeURIComponent(x.key)}">${esc(x.name)}</a></td><td>${esc(x.from)}</td><td>${esc(x.to)}</td>
+        <td class="trend-${x.status}">${arrow[x.status]} ${x.change > 0 ? '+' : ''}${x.change} %${x.status === 'plateau' ? ' (stuck)' : ''}</td></tr>`).join('')}
+      </tbody></table><p class="small muted">Change in your best estimated 1-rep max (or machine level). Up from +2.5 %, down from −5 %.</p></details>` : ''}
+    <h3>🤖 Ask an AI trainer</h3>
+    <p class="small">A detailed question with your trends, balance and the last 8 weeks of workouts (your own notes included). Paste it into ChatGPT or Claude for a full trainer’s review and a plan for the next 4–8 weeks.</p>
+    <div class="buttons">
+      <button class="btn btn-primary" data-action="ai-ask" data-to="https://chatgpt.com/">Copy question, open ChatGPT</button>
+      <button class="btn" data-action="ai-ask" data-to="https://claude.ai/new">…or Claude</button>
+    </div>
+    <details class="ai-q"><summary>See the question</summary><textarea class="ai-prompt" rows="10" readonly>${esc(trainerPrompt(state, today, r))}</textarea></details>
+    <form class="form" data-form="trainer-ai">
+      <label>Paste the answer here to keep it${saved?.date ? ` <span class="muted small">(saved ${esc(short(saved.date))})</span>` : ''}
+        <textarea name="answer" rows="${saved?.ai ? 8 : 3}" placeholder="The AI trainer's answer">${esc(saved?.ai || '')}</textarea></label>
+      <div class="buttons"><button class="btn">Save answer</button></div>
+    </form>
+  </section>`;
+}
+
 function overview(state, today) {
   const goal = state.settings.weeklyGoal || 3;
   const wk = weekStreak(state.workouts, today, goal);
@@ -129,6 +164,7 @@ function overview(state, today) {
       ${stat(year, `workouts in ${today.slice(0, 4)}`)}
       ${stat(ws.length, 'workouts in total')}
     </div>
+    ${trainerCard(state, today)}
     <section class="card"><h2>Last 12 weeks</h2><div class="wdots">${weekDots.join('')}</div>
       <p class="muted small">Green: ${goal}+ workouts (your weekly goal). Number: workouts that week.</p></section>
     ${recent.length ? `<section class="card"><h2>🏆 Recent records</h2><ul class="list">${recent.map((r) => `<li class="small"><a href="#/progress?k=${encodeURIComponent(r.key)}">${esc(r.text)}</a> <span class="muted">· ${esc(short(r.date))}</span></li>`).join('')}</ul></section>` : ''}
@@ -153,4 +189,21 @@ function overview(state, today) {
 export function render(root, ctx) {
   const key = ctx.params().get('k');
   root.innerHTML = key ? exerciseView(ctx.state, key) : overview(ctx.state, ctx.today());
+  onAction(root, {
+    async 'ai-ask'(el) {
+      const box = root.querySelector('.ai-prompt');
+      try {
+        await navigator.clipboard.writeText(box.value);
+        toast('Question copied: paste it into the chat');
+      } catch {
+        root.querySelector('.ai-q').open = true;
+        box.select();
+        toast('Copy the question from the box, then paste it into the chat');
+      }
+      window.open(el.dataset.to, '_blank', 'noopener');
+    },
+  });
+  onForm(root, {
+    'trainer-ai': (v) => ctx.update((s) => { s.trainer = { ai: String(v.answer || '').trim(), date: ctx.today() }; }, 'Trainer’s answer saved'),
+  });
 }

@@ -18,6 +18,7 @@ export function defaultState() {
     workouts: [],
     planDays: {},  // days you planned (true) or ruled out (false) by hand: { 'YYYY-MM-DD': bool }
     active: null,  // the workout in progress: { id, date, title, type, startedAt, exercises, note }
+    trainer: null, // the AI trainer's last answer you pasted back: { ai, date }
     updatedAt: 0,  // ms timestamp of the last change, for sync
   };
 }
