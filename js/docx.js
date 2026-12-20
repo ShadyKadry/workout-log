@@ -61,10 +61,13 @@ export function documentXmlToText(xml) {
 
 /** Text from a File: .docx is unpacked, anything else is read as text. */
 export async function fileText(file) {
-  if (/\.docx$/i.test(file.name)) {
-    const xml = await unzipFile(await file.arrayBuffer(), 'word/document.xml');
+  const buf = await file.arrayBuffer();
+  const head = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
+  const isZip = head[0] === 0x50 && head[1] === 0x4b && head[2] === 0x03 && head[3] === 0x04;
+  if (isZip || /\.docx$/i.test(file.name)) {
+    const xml = await unzipFile(buf, 'word/document.xml');
     if (!xml) throw new Error('No text found in that .docx.');
     return documentXmlToText(new TextDecoder().decode(xml));
   }
-  return file.text();
+  return new TextDecoder().decode(buf);
 }
