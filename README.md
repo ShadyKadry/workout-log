@@ -29,6 +29,7 @@ in the same format, so your note stays complete.
   without you tagging anything. Old names count as the same exercise
   (*Überkopf drücken* = shoulder press).
 - **Week plan.** Reads your roster from Shift Rhythm and stars the best days to reach your weekly goal: days off and Ts first, then after an early or home-office shift, then mornings before a late shift. Long days, nights and the day after a night are skipped. Tap a day to plan it or rule it out; Home shows a Workout goal on those days and the evening reminder mentions it.
+- **Trainer review.** At the top of Progress: strengths, weak spots and a direction from the last 8 weeks (consistency against your goal, lifts going up, stuck or down, muscle balance, push vs pull, dropped exercises, pain in your notes), trends per exercise, and **Ask an AI trainer**: one tap copies a detailed question (trends, balance, your last 8 weeks of workouts) and opens ChatGPT or Claude. Paste the answer back to keep it.
 - **Progress.** Weekly goal and streak, the last 12 weeks, workouts per month,
   sets per muscle group, and a chart and full history for every exercise.
 - **Your notes in, your notes out.** Settings → Import reads a `.docx` or

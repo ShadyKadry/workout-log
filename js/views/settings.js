@@ -100,7 +100,7 @@ export function render(root, ctx) {
 
     <section class="card">
       <h2>About</h2>
-      <p class="small">Workout Log v1.2. Reads the workout journal you keep in your notes, tracks new workouts set by set, and writes them back in the same format.
+      <p class="small">Workout Log v1.3. Reads the workout journal you keep in your notes, tracks new workouts set by set, and writes them back in the same format.
         <a href="https://github.com/ShadyKadry/workout-log">Source on GitHub</a> (MIT).</p>
     </section>
   `;

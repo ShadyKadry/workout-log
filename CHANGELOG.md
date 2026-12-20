@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.0 (2026-12-20)
+- **Trainer review** on Progress: strengths, weak spots, a direction and trends per exercise from the last 8 weeks, plus an **AI trainer** question for ChatGPT or Claude (answer kept).
+
 ## 1.2.1 (2026-12-20)
 - Restore backup and Open .docx or .txt: the file picker no longer greys out files on Android phones, which often save them without a file type. Files the app can't read are still rejected with a message.
 - A Word journal is recognised by its contents, so it imports even if the phone saved it without the .docx ending.
