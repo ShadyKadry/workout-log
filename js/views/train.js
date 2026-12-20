@@ -11,6 +11,32 @@ import {
   planFrom, recordsIn, weekStreak, workoutText,
 } from '../workouts.js';
 import { copyText } from './copy.js';
+import { mondayOf, weekPlan } from '../plan.js';
+
+/** Shift Rhythm's saved roster on this site (read only), or null. */
+function readShift() {
+  try { return JSON.parse(localStorage.getItem('shift-rhythm:v1')); } catch { return null; }
+}
+const addDaysIso = (iso, n) => new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10) + n)).toISOString().slice(0, 10);
+
+function planStrip(state, today, label, from) {
+  const shift = readShift();
+  const days = weekPlan({ shift, workoutDates: state.workouts.map((w) => w.date), goal: state.settings.weeklyGoal || 3, overrides: state.planDays || {} }, from);
+  const star = (d) => !d.done && (d.planned || d.suggested);
+  const picks = days.filter((d) => star(d) && d.date >= today);
+  const cell = (d) => {
+    const icon = d.done ? '💪' : star(d) ? '⭐' : d.fit.kind === 'skip' ? '·' : '';
+    const cls = ['pday', d.date === today && 'today', d.done && 'done', star(d) && 'star', d.past && 'past', d.fit.kind === 'skip' && 'skip'].filter(Boolean).join(' ');
+    return `<button class="${cls}" data-action="plan-day" data-date="${d.date}" ${d.past ? 'disabled' : ''} aria-pressed="${star(d)}"
+      title="${esc(`${fmtDate(d.date)}: ${d.fit.code ? `${d.fit.code}, ` : ''}${d.fit.why}${d.done ? ' · done' : star(d) ? (d.planned ? ' · planned' : ' · suggested') : ''}`)}">
+      <span class="pd-w">${esc(fmtDate(d.date, { weekday: 'short' }).slice(0, 2))}</span><span class="pd-c">${esc(d.fit.code || '–')}</span><span class="pd-i">${icon}</span></button>`;
+  };
+  return `<div class="plan">
+    <p class="muted small plan-label">${esc(label)}${shift ? '' : ' · open Shift Rhythm once to plan around your shifts'}</p>
+    <div class="pdays">${days.map(cell).join('')}</div>
+    ${picks.length ? `<p class="small">⭐ ${picks.map((d) => `<strong>${esc(fmtDate(d.date, { weekday: 'short', day: 'numeric' }))}</strong> <span class="muted">(${esc(d.fit.why)})</span>`).join(', ')}</p>` : ''}
+  </div>`;
+}
 
 let ticker = null;
 let justFinished = null;
@@ -45,7 +71,7 @@ function weekCard(state, today) {
   const since = daysSince(state.workouts, today);
   const dots = Array.from({ length: goal }, (_, i) => `<span class="dot${i < wk.done ? ' on' : ''}"></span>`).join('');
   const line = wk.done >= goal ? 'Week done. Anything more is a bonus.'
-    : wk.left > wk.daysLeft + 1 ? `${wk.left} to go, ${wk.daysLeft + 1} days left: do what you can.`
+    : wk.left > wk.daysLeft + 1 ? `${wk.left} to go, ${wk.daysLeft + 1} day${wk.daysLeft ? 's' : ''} left: do what you can.`
       : `${wk.left} more this week to keep the streak.`;
   return `<section class="card week-card${wk.done >= goal ? ' met' : ''}">
     <div class="row">
@@ -55,6 +81,8 @@ function weekCard(state, today) {
         <div class="muted small">week${wk.current === 1 ? '' : 's'} in a row · best ${wk.best}</div></div>
     </div>
     <p class="small">${esc(line)}${since != null ? ` Last workout ${since === 0 ? 'today' : since === 1 ? 'yesterday' : `${since} days ago`}.` : ''}</p>
+    ${planStrip(state, today, 'This week · tap a day to plan it or rule it out', today)}
+    ${wk.daysLeft <= 1 ? planStrip(state, today, 'Next week', addDaysIso(mondayOf(today), 7)) : ''}
   </section>`;
 }
 
@@ -313,6 +341,16 @@ export function render(root, ctx) {
   const ex = (el) => state.active.exercises[Number(el.dataset.i)];
   onAction(root, {
     start: (el) => startWorkout(ctx, el.dataset.type),
+    'plan-day': (el) => {
+      const date = el.dataset.date;
+      const starred = el.getAttribute('aria-pressed') === 'true';
+      ctx.update((s) => {
+        s.planDays ||= {};
+        // Drop overrides from past weeks so the list stays small.
+        for (const k of Object.keys(s.planDays)) if (k < mondayOf(today)) delete s.planDays[k];
+        s.planDays[date] = !starred;
+      });
+    },
     'copy-done': () => {
       const w = state.workouts.find((x) => x.id === justFinished);
       copyText(workoutText(w), root.querySelector('.journal')).then((ok) => {
