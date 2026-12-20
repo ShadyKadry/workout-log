@@ -18,6 +18,7 @@ in the same format, so your note stays complete.
 - **Last time and next time.** Every exercise shows what you did last time
   and a hint: go up when you hit every rep twice or noted it felt light, stay
   when your note says *slow ending*, and ease off when your note mentions pain.
+- **Coaching.** After 2+ weeks off, weights start 10–20% lighter. A *quick session* option (about 45 min) for short days. *Swap* any exercise for another one for the same muscles; if your recent notes mention pain, the ones usually easier on wrists and shoulders come first (🤲). A nudge when legs got almost nothing for weeks.
 - **Records.** Heaviest weight, best set (estimated 1-rep max) and most reps
   at a weight. These are celebrated when you finish and marked 🏆 in History
   and on the charts.

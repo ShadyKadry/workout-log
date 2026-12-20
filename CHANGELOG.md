@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 (2026-12-20)
+
+- Back after a break (2+ weeks): weights start 10–20% lighter, with a note.
+- Quick session option: 4 exercises, 3 sets, 5 min warm-up (about 45 min).
+- Swap any exercise for another one for the same muscles; when your recent notes mention pain, the ones usually easier on wrists and shoulders (🤲) come first.
+- A nudge to add one leg or knee exercise when legs had under 6 sets in 4 weeks.
+
 ## 1.1.0 (2026-12-20)
 
 - Week plan: picks training days around your shifts (days off and Ts first, after F, before S; never LT, nights or the day after a night). Tap a day to plan it or rule it out.

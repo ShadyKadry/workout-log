@@ -12,6 +12,9 @@ import {
 } from '../workouts.js';
 import { copyText } from './copy.js';
 import { mondayOf, weekPlan } from '../plan.js';
+import { alternatives, comebackFactor, legsNudge, lighten, quickVersion, recentPain } from '../coach.js';
+
+let quick = false;
 
 /** Shift Rhythm's saved roster on this site (read only), or null. */
 function readShift() {
@@ -93,6 +96,8 @@ function startCard(state, today) {
   return `<section class="card">
     <h2>Start a workout</h2>
     <p class="muted small">Picks up the exercises, sets and weights from the last one of that kind. Change anything as you go.</p>
+    ${comebackLine(state, today)}
+    <label class="check quick"><input type="checkbox" data-quick${quick ? ' checked' : ''}> Quick session (about 45 min: 4 exercises, 3 sets, 5 min warm-up)</label>
     <div class="types">
       ${order.map((t) => `<button class="type-btn${t.id === next ? ' next' : ''}" data-action="start" data-type="${t.id}">
         <strong>${esc(t.label)}</strong>${t.id === next ? ' <span class="pill pill-ok">up next</span>' : ''}
@@ -100,6 +105,18 @@ function startCard(state, today) {
       </button>`).join('')}
     </div>
   </section>`;
+}
+
+function comebackLine(state, today) {
+  const days = daysSince(state.workouts, today);
+  const f = comebackFactor(days);
+  return f < 1 ? `<p class="hint hint-care">Back after ${days} days: weights start about ${Math.round((1 - f) * 100)}% lighter so the first sessions don’t hurt. Build back over 2–3 workouts.</p>` : '';
+}
+
+/** The exercises to start with: quick version and comeback weights applied. */
+function prepare(state, today, exercises, isQuick = quick) {
+  const f = comebackFactor(daysSince(state.workouts, today));
+  return (isQuick ? quickVersion(exercises) : exercises).map((e) => lighten(e, f));
 }
 
 function finishedCard(state) {
@@ -175,11 +192,22 @@ function exerciseCard(state, e, i) {
     </div>
     ${lastTime(state, e)}
     ${setRows(state, e, i)}
+    ${swapBox(state, e, i)}
     <div class="note-row">
       <input data-i="${i}" data-f="note" value="${esc(e.note || '')}" placeholder="How did it go? (goes in brackets)" aria-label="Note for ${esc(e.name)}">
       <div class="chips">${CHIPS.map((c) => `<button class="chip" data-action="chip" data-i="${i}" data-v="${c}">${c}</button>`).join('')}</div>
     </div>
   </article>`;
+}
+
+function swapBox(state, e, i) {
+  if (e.kind === 'cardio') return '';
+  const pain = recentPain(state.workouts, state.active.date);
+  const alts = alternatives(e, exerciseIndex(state.workouts), { pain, exclude: state.active.exercises.map((x) => x.key) });
+  if (!alts.length) return '';
+  return `<details class="swap"><summary>Swap for something else${pain ? ' (your notes mention pain lately: 🤲 = usually easier on wrists and shoulders)' : ''}</summary>
+    <div class="chips">${alts.map((a) => `<button class="chip" data-action="swap" data-i="${i}" data-name="${esc(a.name)}">${a.easy ? '🤲 ' : ''}${esc(a.name)}${a.done ? ` <span class="muted">${a.done}×</span>` : ''}</button>`).join('')}</div>
+  </details>`;
 }
 
 function addCard(state) {
@@ -194,8 +222,11 @@ function addCard(state) {
   const usualList = known.filter((x) => usual.has(x.key)).sort((x, y) => usual.get(y.key) - usual.get(x.key)).slice(0, 8);
   const byGroup = GROUPS.map((g) => ({ g, items: known.filter((x) => x.group === g.id) })).filter((x) => x.items.length);
   const btn = (x) => `<button class="chip" data-action="add-ex" data-key="${esc(x.key)}" title="Done ${x.count}× · last ${esc(x.last)}">${esc(x.name)}</button>`;
+  const legs = legsNudge(state.workouts, a.date);
+  const legItems = known.filter((x) => x.group === 'legs' || x.group === 'rehab').slice(0, 6);
   return `<section class="card">
     <h2>Add an exercise</h2>
+    ${legs.nudge && a.type !== 'legs' && !a.exercises.some((e) => ['legs', 'rehab'].includes(groupOf(e))) ? `<p class="hint hint-care">🦵 Legs: ${legs.sets} set${legs.sets === 1 ? '' : 's'} in 4 weeks. One leg or knee exercise at the end of each workout adds up${legItems.length ? ':' : '.'}</p>${legItems.length ? `<div class="chips">${legItems.map(btn).join('')}</div>` : ''}` : ''}
     ${usualList.length ? `<p class="muted small">Usual on ${esc(typeLabel(a.type).toLowerCase())} days</p><div class="chips">${usualList.map(btn).join('')}</div>` : ''}
     <details><summary>All your exercises, by muscle group</summary>
       ${byGroup.map(({ g, items }) => `<p class="group-title">${g.emoji} ${esc(g.label)}</p><div class="chips">${items.map(btn).join('')}</div>`).join('')}
@@ -218,6 +249,8 @@ function activeView(state) {
         <div><span class="pill">${esc(typeLabel(a.type))}</span> <span class="muted small">${esc(fmtDate(a.date))}</span></div>
         <div class="clock"><span data-clock>⏱ ${mmss(Date.now() - a.startedAt)}</span></div>
       </div>
+      ${a.comeback ? `<p class="hint hint-care">Back after ${a.comeback} days: weights are set lighter than last time. Go by feel.</p>` : ''}
+      ${a.quick ? '<p class="muted small">Quick session: 4 exercises, 3 sets each.</p>' : ''}
       <input class="title-input" data-f="title" value="${esc(a.title || '')}" placeholder="Title, e.g. Chest and Triceps (push)" aria-label="Workout title">
       <div class="bar"><span style="width:${total ? (ticked / total) * 100 : 0}%"></span></div>
       <p class="muted small">${ticked} of ${total} sets done. Tap ✓ after each set; change reps or weight first if they were different.</p>
@@ -253,7 +286,8 @@ function startWorkout(ctx, type) {
     s.active = {
       id: uid(), date: ctx.today(), type, startedAt: Date.now(), lastTickAt: null, note: '',
       title: last?.title || (type === 'other' ? '' : typeLabel(type)),
-      exercises: last ? last.exercises.map(planFrom) : [],
+      exercises: last ? prepare(ctx.state, ctx.today(), last.exercises.map(planFrom)) : [],
+      quick, comeback: comebackFactor(daysSince(ctx.state.workouts, ctx.today())) < 1 ? daysSince(ctx.state.workouts, ctx.today()) : null,
     };
   });
   window.scrollTo(0, 0);
@@ -264,7 +298,7 @@ export function repeatWorkout(ctx, workout) {
   ctx.update((s) => {
     s.active = {
       id: uid(), date: ctx.today(), type: workout.type || typeOf(workout), startedAt: Date.now(), lastTickAt: null, note: '',
-      title: workout.title || '', exercises: workout.exercises.map(planFrom),
+      title: workout.title || '', exercises: prepare(ctx.state, ctx.today(), workout.exercises.map(planFrom), false),
     };
   });
   location.hash = '#/train';
@@ -341,6 +375,13 @@ export function render(root, ctx) {
   const ex = (el) => state.active.exercises[Number(el.dataset.i)];
   onAction(root, {
     start: (el) => startWorkout(ctx, el.dataset.type),
+    swap(el) {
+      const i = Number(el.dataset.i);
+      const next = prepare(state, state.active.date, [newExercise(state, el.dataset.name)], false)[0];
+      state.active.exercises[i] = next;
+      ctx.save(); ctx.render();
+      toast(`Swapped for ${next.name}`);
+    },
     'plan-day': (el) => {
       const date = el.dataset.date;
       const starred = el.getAttribute('aria-pressed') === 'true';
@@ -438,6 +479,7 @@ export function render(root, ctx) {
     else e[f] = value;
     ctx.save();
   };
+  root.querySelector('[data-quick]')?.addEventListener('change', (event) => { quick = event.target.checked; });
   root.addEventListener('input', (event) => { if (!event.target.matches('select, [type=checkbox]')) onField(event); });
   root.addEventListener('change', (event) => { if (event.target.matches('select, [type=checkbox]')) onField(event); });
 }
