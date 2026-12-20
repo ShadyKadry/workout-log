@@ -268,3 +268,18 @@ body.demo .demo-banner { display: block; }
   .hbars li { grid-template-columns: 7.5rem 1fr 2rem; }
 
 }
+
+/* Week plan */
+.plan { margin-top: 0.6rem; }
+.plan-label { margin: 0.2rem 0 0.35rem; }
+.pdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.pday { display: grid; gap: 1px; justify-items: center; padding: 0.35rem 0.1rem; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); font: inherit; cursor: pointer; min-height: 62px; }
+.pday:disabled { cursor: default; opacity: 0.55; }
+.pday.today { border-color: var(--text); }
+.pday.star { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, var(--surface-2)); }
+.pday.done { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 18%, var(--surface-2)); opacity: 1; }
+.pday.skip:not(.star) .pd-c { color: var(--muted); }
+.pd-w { font-size: 0.72rem; color: var(--muted); }
+.pd-c { font-size: 0.85rem; font-weight: 700; }
+.pd-i { font-size: 0.9rem; min-height: 1.2em; }

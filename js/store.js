@@ -16,6 +16,7 @@ export function defaultState() {
     // { id, date, title, type, minutes, exercises: [{ name, key, kind, sets, cardio, note }],
     //   notes: [], source: 'notes' | 'app', raw: [lines as written], edited }
     workouts: [],
+    planDays: {},  // days you planned (true) or ruled out (false) by hand: { 'YYYY-MM-DD': bool }
     active: null,  // the workout in progress: { id, date, title, type, startedAt, exercises, note }
     updatedAt: 0,  // ms timestamp of the last change, for sync
   };

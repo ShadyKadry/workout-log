@@ -27,6 +27,7 @@ in the same format, so your note stays complete.
   or other. Both are worked out from the names, so imported notes are sorted
   without you tagging anything. Old names count as the same exercise
   (*Überkopf drücken* = shoulder press).
+- **Week plan.** Reads your roster from Shift Rhythm and stars the best days to reach your weekly goal: days off and Ts first, then after an early or home-office shift, then mornings before a late shift. Long days, nights and the day after a night are skipped. Tap a day to plan it or rule it out; Home shows a Workout goal on those days and the evening reminder mentions it.
 - **Progress.** Weekly goal and streak, the last 12 weeks, workouts per month,
   sets per muscle group, and a chart and full history for every exercise.
 - **Your notes in, your notes out.** Settings → Import reads a `.docx` or

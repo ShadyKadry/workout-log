@@ -1,11 +1,11 @@
 // Offline support: network first (always fresh when online), cache as fallback.
 // Bump VERSION whenever any file below changes so phones pick up the update.
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.1.0';
 const CACHE = `workout-log-${VERSION}`;
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/styles.css',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
-  'js/app.js', 'js/store.js', 'js/dates.js', 'js/parse.js', 'js/exercises.js', 'js/workouts.js', 'js/docx.js', 'js/ai.js',
+  'js/app.js', 'js/store.js', 'js/dates.js', 'js/parse.js', 'js/exercises.js', 'js/workouts.js', 'js/docx.js', 'js/ai.js', 'js/plan.js',
   'js/ui.js', 'js/demo.js', 'js/sync.js', 'js/crypto.js',
   'js/views/train.js', 'js/views/history.js', 'js/views/progress.js', 'js/views/settings.js', 'js/views/copy.js',
 ];
