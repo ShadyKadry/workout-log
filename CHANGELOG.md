@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.1 (2026-12-23)
+- Fix: when a second device joins sync, the synced copy now always wins the first time. Before, a nearly empty device with a recent change could overwrite the real data. A copy of what the device had is kept in the browser.
+
 ## 1.3.0 (2026-12-20)
 - **Trainer review** on Progress: strengths, weak spots, a direction and trends per exercise from the last 8 weeks, plus an **AI trainer** question for ChatGPT or Claude (answer kept).
 
