@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sharedConfig, syncOnce, decide } from '../js/sync.js';
+import { sharedConfig, syncOnce } from '../js/sync.js';
 
 const memStorage = (data = {}) => ({ getItem: (k) => data[k] ?? null, setItem: (k, v) => { data[k] = v; } });
 
@@ -47,6 +47,5 @@ test('a wrong passphrase never uploads', async () => {
   const before = g.files['workout-log.json'];
   await assert.rejects(syncOnce('workout-log.json', { token: 't', gistId: 'g', passphrase: 'wrong' }, { updatedAt: 99 }, g.fetchImpl));
   assert.equal(g.files['workout-log.json'], before);
-  assert.equal(decide({ updatedAt: 1 }, { updatedAt: 1 }), 'same');
 });
 

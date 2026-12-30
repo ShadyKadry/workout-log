@@ -3,6 +3,7 @@
 import { load, save, migrate } from './store.js';
 import * as sync from './sync.js';
 import { reportSync } from './sync-alert.js';
+import { baseStore } from './merge.js';
 import { localTodayISO } from './dates.js';
 import { esc, toast } from './ui.js';
 import { demoState } from './demo.js';
@@ -43,7 +44,7 @@ const ctx = {
   },
   /** Persist without re-rendering (typing in the workout in progress). */
   save() {
-    state.updatedAt = Date.now();
+    state.updatedAt = Math.max(Date.now(), (state.updatedAt || 0) + 1);
     persist(state);
     scheduleSync();
   },
@@ -82,6 +83,7 @@ function render() {
 // Sync through Shift Rhythm's connection (see sync.js).
 const syncState = { busy: false, lastOk: null, error: null };
 const joinSync = sync.joinTracker(SYNC_FILE);
+const syncBase = baseStore(SYNC_FILE);
 let syncTimer = null;
 function scheduleSync() {
   clearTimeout(syncTimer);
@@ -94,19 +96,21 @@ async function syncNow({ quiet = false } = {}) {
   syncState.busy = true;
   try {
     const join = joinSync.needed(config);
-    const { action, remote } = await sync.syncOnce(SYNC_FILE, config, state, fetch, { join });
-    if (action === 'pull') {
+    const { action, remote, base } = await sync.syncOnce(SYNC_FILE, config, state, fetch, { join, base: syncBase.get() });
+    if (action === 'pull' || action === 'merge') {
       const next = migrate(remote);
       if (join) joinSync.done(config, state);
       for (const key of Object.keys(state)) delete state[key];
       Object.assign(state, next);
       persist(state);
       applyTheme();
-      if (!quiet) toast('Synced: loaded newer data from your other device');
+      if (!quiet) toast(action === 'merge' ? 'Synced: combined the changes from both devices' : 'Synced: loaded newer data from your other device');
     } else if (!quiet) {
       toast(action === 'push' ? 'Synced: uploaded this device’s changes' : 'Already in sync');
     }
     if (join && action !== 'pull') joinSync.done(config);
+    syncBase.set(base);
+    if (action === 'merge') scheduleSync();
     syncState.lastOk = Date.now();
     reportSync(SYNC_FILE, null);
     syncState.error = null;
