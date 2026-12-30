@@ -3,6 +3,7 @@
 import { load, save, migrate } from './store.js';
 import * as sync from './sync.js';
 import { reportSync } from './sync-alert.js';
+import { safeSave } from './safe-save.js';
 import { baseStore } from './merge.js';
 import { localTodayISO } from './dates.js';
 import { esc, toast } from './ui.js';
@@ -17,7 +18,7 @@ const SYNC_FILE = 'workout-log.json';
 // ?demo shows sample data and never saves, so your own data is untouched.
 const DEMO = new URLSearchParams(location.search).has('demo');
 const state = DEMO ? demoState(localTodayISO()) : load();
-const persist = (s) => { if (!DEMO) save(s); };
+const persist = (s) => { if (!DEMO) safeSave(() => save(s)); };
 if (DEMO) document.body.classList.add('demo');
 const main = document.getElementById('app');
 
@@ -95,6 +96,7 @@ async function syncNow({ quiet = false } = {}) {
   if (!config || syncState.busy) return;
   syncState.busy = true;
   try {
+    await syncBase.ready;
     const join = joinSync.needed(config);
     const { action, remote, base } = await sync.syncOnce(SYNC_FILE, config, state, fetch, { join, base: syncBase.get() });
     if (action === 'pull' || action === 'merge') {

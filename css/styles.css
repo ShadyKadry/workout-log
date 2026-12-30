@@ -12,14 +12,14 @@
   :root:not([data-theme='dark']) {
     --bg: #f5f5fa; --surface: #fff; --surface-2: #eef0f7; --border: #dcdfea;
     --text: #1b1d2b; --muted: #636780; --accent: #0f7a5c; --accent-ink: #fff;
-    --ok: #128a66; --warn: #b7791f; --danger: #c53b4a; --shadow: 0 1px 3px rgb(20 20 60 / 0.08);
+    --ok: #0b6b4e; --warn: #825000; --danger: #b02a3a; --shadow: 0 1px 3px rgb(20 20 60 / 0.08);
     color-scheme: light;
   }
 }
 :root[data-theme='light'] {
   --bg: #f5f5fa; --surface: #fff; --surface-2: #eef0f7; --border: #dcdfea;
   --text: #1b1d2b; --muted: #636780; --accent: #0f7a5c; --accent-ink: #fff;
-  --ok: #128a66; --warn: #b7791f; --danger: #c53b4a; --shadow: 0 1px 3px rgb(20 20 60 / 0.08);
+  --ok: #0b6b4e; --warn: #825000; --danger: #b02a3a; --shadow: 0 1px 3px rgb(20 20 60 / 0.08);
   color-scheme: light;
 }
 
@@ -186,8 +186,8 @@ body.demo .demo-banner { display: block; }
 .clock { font-variant-numeric: tabular-nums; font-weight: 700; }
 .title-input { margin: 0.5rem 0 0.25rem; font-weight: 600; }
 .ex h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0; }
-.ex-head { flex-wrap: nowrap; align-items: flex-start; }
-.ex-move { display: flex; flex-shrink: 0; }
+.ex-head { flex-wrap: nowrap; align-items: center; }
+.ex-move { display: flex; flex-shrink: 0; margin: -0.6rem -0.5rem -0.6rem 0; }
 .sets { display: grid; gap: 4px; margin: 0.6rem 0 0.4rem; }
 .set-row { display: grid; grid-template-columns: 2.2rem minmax(4.5rem, 1fr) minmax(3.6rem, 1fr) minmax(3.2rem, 0.8fr) 44px; gap: 6px; align-items: center;
   padding: 3px; border-radius: 10px; }
@@ -195,12 +195,13 @@ body.demo .demo-banner { display: block; }
 .set-row input { text-align: center; padding: 0.4rem 0.3rem; font-variant-numeric: tabular-nums; }
 .set-head { font-size: 0.75rem; color: var(--muted); text-align: center; padding-bottom: 0; }
 .set-n { text-align: center; font-weight: 700; color: var(--muted); }
-.set-n small { display: block; font-weight: 400; font-size: 0.7rem; }
+.set-n small { display: block; font-weight: 400; font-size: 0.75rem; }
 .prev { background: none; border: 0; color: var(--muted); font: inherit; font-size: 0.82rem; cursor: pointer; padding: 0.2rem; border-radius: 6px; font-variant-numeric: tabular-nums; }
 .prev:not(:disabled):hover { color: var(--text); background: var(--surface-2); }
 .tick { width: 44px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
   font-size: 1.1rem; font-weight: 800; cursor: pointer; }
 .set-row.done { background: color-mix(in srgb, var(--ok) 16%, transparent); }
+.set-row.done .set-n, .set-row.done .prev { color: var(--text); }
 .set-row.done .tick, .tick-wide.on { background: var(--ok); border-color: var(--ok); color: var(--accent-ink); }
 .ex-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .ex-tools select { width: auto; min-height: 34px; padding: 0.25rem 0.5rem; font-size: 0.85rem; }
@@ -240,7 +241,8 @@ body.demo .demo-banner { display: block; }
 .ex-list { margin: 0.5rem 0; padding-left: 0; list-style: none; font-size: 0.9rem; }
 .ex-list li { padding: 0.15rem 0; }
 .g-dot { display: inline-block; width: 1.5rem; }
-.type-push { color: #f2b84b; } .type-pull { color: #6cb6ff; } .type-legs { color: #c39bff; } .type-upper { color: #4cc9a0; }
+.type-push { color: var(--warn); } .type-pull { color: #6cb6ff; color: light-dark(#175a96, #6cb6ff); }
+.type-legs { color: #c39bff; color: light-dark(#6a3fb5, #c39bff); } .type-upper { color: var(--ok); }
 
 /* Progress */
 .wdots { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; }
@@ -299,3 +301,12 @@ body.demo .demo-banner { display: block; }
 /* Sync has stopped working (js/sync-alert.js) */
 .sync-alert { max-width: 828px; margin: 0.75rem auto 0; padding: 0.7rem 1rem; border: 1px solid var(--warn); border-radius: 12px; background: var(--surface); font-size: 0.9rem; }
 @media (max-width: 860px) { .sync-alert { margin-inline: 1rem; } }
+
+/* Fingers need bigger targets than a mouse pointer: 44px on touch screens. */
+@media (pointer: coarse) {
+  button, select, summary, .btn, .btn-small, .icon-btn, .check, .ex-tools select, .chip, .brush, .tag-chip:not(.static),
+  input:not([type='checkbox'], [type='radio'], [type='hidden'], [type='file']), textarea { min-height: 44px; }
+  .check { display: flex; align-items: center; }
+  .icon-btn, .btn-small { min-width: 44px; }
+  summary { padding-block: 0.65rem; }
+}
